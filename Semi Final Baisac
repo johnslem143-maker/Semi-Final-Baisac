@@ -1,0 +1,178 @@
+PART I — Concept Explanations (Words Only)
+
+1. Classification Basics
+
+a. Difference between classification and regression
+
+Classification predicts a label or category.
+Regression predicts a numerical value.
+
+
+---
+
+b. Examples
+
+Binary classification:
+Deciding if an email is spam or not spam.
+Deciding if a customer will buy or not buy.
+
+Multiclass classification:
+Identifying which digit a picture shows.
+Identifying which type of flower something is.
+
+
+---
+
+c. Evaluation metrics
+
+Accuracy
+How often the model makes correct predictions.
+
+Precision
+Out of all items the model marked as positive, how many were truly positive.
+
+Recall
+Out of all the true positive items, how many the model successfully found.
+
+F1 Score
+A single score that balances precision and recall.
+
+Confusion Matrix
+A table that compares the model’s predicted labels with the actual labels.
+
+
+---
+
+2. Logistic Regression
+
+a. Why it is considered classification
+
+Because it outputs a probability that is used to choose a class label, usually class zero or class one.
+
+
+---
+
+b. Role of the sigmoid function
+
+It converts any number into a probability value between zero and one, which is used to decide the class.
+
+
+---
+
+c. Advantages and disadvantages
+
+Advantages
+Simple to understand.
+Fast and efficient.
+
+Disadvantages
+Does not handle complex relationships well.
+Easily affected by outliers.
+
+
+---
+
+3. K-Nearest Neighbors (KNN)
+
+a. Meaning of non-parametric and lazy learning
+
+Non-parametric means it does not assume any specific shape for the data.
+Lazy learning means it does not train a model and only makes calculations when predicting.
+
+
+---
+
+b. How KNN classifies a new data point
+
+It measures distances to the stored points, finds the closest ones, and chooses the most common class among them.
+
+
+---
+
+c. Effect of choosing small K vs large K
+
+A small K makes the model sensitive to noise.
+A large K makes the model too simple and less flexible.
+
+
+---
+
+d. Importance of feature scaling
+
+Because KNN relies on distance, all features must be on similar ranges so that no single feature dominates the distance measurement.
+
+import math
+
+# Normalize dataset (min-max scaling)
+def normalize(data):
+    cols = list(zip(*data))
+    min_vals = [min(col) for col in cols]
+    max_vals = [max(col) for col in cols]
+
+    normalized = []
+    for row in data:
+        norm_row = [
+            (value - min_val) / (max_val - min_val) if max_val != min_val else 0
+            for value, min_val, max_val in zip(row, min_vals, max_vals)
+        ]
+        normalized.append(norm_row)
+
+    return normalized
+
+def distance(a, b):
+    return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))
+
+def predict_knn(new_point, data, labels, k=3):
+    # Normalize all data including the new point
+    normalized_data = normalize(data + [new_point])
+    new_point_norm = normalized_data[-1]
+    normalized_data = normalized_data[:-1]
+
+    # Compute distances
+    distances = []
+    for point, label in zip(normalized_data, labels):
+        dist = distance(new_point_norm, point)
+        distances.append((dist, label))
+
+    # Sort by nearest
+    distances.sort(key=lambda x: x[0])
+
+    # Pick k nearest
+    k_labels = [label for _, label in distances[:k]]
+
+    # Majority vote
+    return max(set(k_labels), key=k_labels.count)
+
+
+# Example data
+data = [
+    [1, 2],
+    [2, 3],
+    [3, 1],
+    [8, 8],
+    [9, 7],
+    [7, 9]
+]
+
+labels = ["A", "A", "A", "B", "B", "B"]
+
+new_point = [2, 2]
+
+print("Predicted class:", predict_knn(new_point, data, labels, k=3))
+
+import math
+
+def sigmoid(z):
+    return 1 / (1 + math.exp(-z))
+
+# Example linear model output
+z = 1.72
+
+prob = sigmoid(z)
+print("Probability:", prob)
+
+# Classification decision
+if prob >= 0.5:
+    print("Class: 1")
+else:
+    print("Class: 0")
